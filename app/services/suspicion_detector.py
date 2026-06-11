@@ -251,6 +251,34 @@ def _check_contradictions(resume: ParsedResume) -> list[SuspicionItem]:
                         )
                     )
 
+    if resume.raw_text and resume.education:
+        skill_years_pattern = re.compile(r"([A-Za-z\u4e00-\u9fa5]+)\s*(\d+(?:\.\d+)?)\s*年(?:经验)")
+        for match in skill_years_pattern.finditer(resume.raw_text):
+            skill = match.group(1)
+            years = float(match.group(2))
+            if years >= 5 and len(skill) >= 2:
+                grad_dates: list[date] = []
+                for edu in resume.education:
+                    if edu.end_date:
+                        grad_dates.append(edu.end_date)
+                    elif edu.start_date:
+                        grad_dates.append(edu.start_date.replace(year=edu.start_date.year + 4))
+                if grad_dates:
+                    earliest_grad = min(grad_dates)
+                    years_since_grad = (date.today() - earliest_grad).days / 365.25
+                    if years > years_since_grad + 0.5:
+                        items.append(
+                            SuspicionItem(
+                                suspicion_type=SuspicionType.CONTRADICTION,
+                                description=(
+                                    f"声称{skill}{years}年经验，但{earliest_grad.year}年才毕业，"
+                                    f"毕业至今仅{years_since_grad:.1f}年"
+                                ),
+                                severity="high" if years - years_since_grad > 5 else "medium",
+                                related_period=match.group(0),
+                            )
+                        )
+
     return items
 
 

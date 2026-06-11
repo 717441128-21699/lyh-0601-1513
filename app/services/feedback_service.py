@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+import os
 import threading
 import uuid
 from datetime import datetime, timezone
@@ -8,15 +10,20 @@ from app.models.schemas import (
     BatchFeedbackRecords,
     BatchProgress,
     BatchProgressDetail,
+    BatchReviewSummary,
     BatchStatus,
     CandidateBatchStatus,
     CandidateComparisonItem,
     CandidateProcessStatus,
     CandidateProfile,
     CandidateRanking,
+    CandidateSearchRequest,
+    CandidateSearchResult,
+    CandidateSearchResultItem,
     ComparisonSummary,
     CrossJobCandidateResult,
     CrossJobComparisonResult,
+    EducationLevel,
     EvaluationHistoryEntry,
     FeedbackRecord,
     HRFeedback,
@@ -27,6 +34,9 @@ from app.models.schemas import (
     RankResult,
     RecommendationChange,
     RecommendationLevel,
+    ReviewAction,
+    ReviewRecord,
+    ReviewStatus,
     ResumeInput,
     SuspicionReport,
 )
@@ -34,6 +44,24 @@ from app.services.job_matcher import calculate_match
 from app.services.ranker import rank_candidates
 from app.services.resume_parser import parse_resume
 from app.services.suspicion_detector import detect_suspicions
+
+_DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "candidate_store.json")
+_EDUCATION_LEVEL_ORDER: list[EducationLevel] = [
+    EducationLevel.HIGH_SCHOOL,
+    EducationLevel.COLLEGE,
+    EducationLevel.BACHELOR,
+    EducationLevel.MASTER,
+    EducationLevel.DOCTOR,
+]
+
+
+def _education_level_index(level: EducationLevel | None) -> int:
+    if level is None:
+        return -1
+    try:
+        return _EDUCATION_LEVEL_ORDER.index(level)
+    except ValueError:
+        return -1
 
 
 class BatchService:
@@ -53,6 +81,9 @@ class BatchService:
         self._feedback_trail: dict[str, list[FeedbackRecord]] = {}
         self._profiles: dict[str, CandidateProfile] = {}
         self._cross_job_results: dict[str, CrossJobComparisonResult] = {}
+        self._review_records: list[ReviewRecord] = []
+        self._candidate_review_status: dict[str, ReviewStatus] = {}
+        self._load()
 
     @classmethod
     def get_instance(cls) -> BatchService:
@@ -61,6 +92,100 @@ class BatchService:
                 if cls._instance is None:
                     cls._instance = cls()
         return cls._instance
+
+    def _data_path(self) -> str:
+        project_root = os.path.abspath(os.path.join(
+            os.path.dirname(__file__), "..", ".."
+        ))
+        data_dir = os.path.join(project_root, "data")
+        os.makedirs(data_dir, exist_ok=True)
+        return os.path.join(data_dir, "candidate_store.json")
+
+    def _serialize(self) -> dict:
+        return {
+            "profiles": {
+                cid: self._profile_to_dict(p)
+                for cid, p in self._profiles.items()
+            },
+            "feedbacks": {
+                k: f.model_dump(mode='json') for k, f in self._feedbacks.items()
+            },
+            "feedback_trail": {
+                k: [fr.model_dump(mode='json') for fr in v]
+                for k, v in self._feedback_trail.items()
+            },
+            "review_records": [r.model_dump(mode='json') for r in self._review_records],
+            "candidate_review_status": {
+                k: v.value for k, v in self._candidate_review_status.items()
+            },
+            "resumes": {
+                cid: r.model_dump(mode='json') for cid, r in self._resumes.items()
+            },
+        }
+
+    def _profile_to_dict(self, p: CandidateProfile) -> dict:
+        d = p.model_dump(mode='json')
+        return d
+
+    def _deserialize(self, data: dict) -> None:
+        profiles = data.get("profiles", {})
+        for cid, pd in profiles.items():
+            try:
+                self._profiles[cid] = CandidateProfile(**pd)
+            except Exception:
+                pass
+
+        feedbacks = data.get("feedbacks", {})
+        for k, fd in feedbacks.items():
+            try:
+                self._feedbacks[k] = HRFeedback(**fd)
+            except Exception:
+                pass
+
+        feedback_trail = data.get("feedback_trail", {})
+        for k, records in feedback_trail.items():
+            try:
+                self._feedback_trail[k] = [FeedbackRecord(**r) for r in records]
+            except Exception:
+                pass
+
+        review_records = data.get("review_records", [])
+        for rd in review_records:
+            try:
+                self._review_records.append(ReviewRecord(**rd))
+            except Exception:
+                pass
+
+        crs = data.get("candidate_review_status", {})
+        for k, v in crs.items():
+            try:
+                self._candidate_review_status[k] = ReviewStatus(v)
+            except Exception:
+                pass
+
+        resumes = data.get("resumes", {})
+        for cid, rd in resumes.items():
+            try:
+                self._resumes[cid] = ParsedResume(**rd)
+            except Exception:
+                pass
+
+    def _save(self) -> None:
+        try:
+            with open(self._data_path(), "w", encoding="utf-8") as f:
+                json.dump(self._serialize(), f, ensure_ascii=False, indent=2)
+        except Exception as e:
+            print(f"[WARN] Failed to save candidate store: {e}")
+
+    def _load(self) -> None:
+        try:
+            path = self._data_path()
+            if os.path.exists(path):
+                with open(path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    self._deserialize(data)
+        except Exception as e:
+            print(f"[WARN] Failed to load candidate store: {e}")
 
     def create_batch(
         self, resumes: list[ResumeInput], job: JobRequirement
@@ -190,6 +315,7 @@ class BatchService:
                 evaluated_at=now,
             )
         )
+        self._save()
 
     def _process_batch(self, batch_id: str) -> None:
         try:
@@ -243,6 +369,9 @@ class BatchService:
                 parsed = next((p for p in parsed_resumes if p.candidate_id == ranking.candidate_id), None)
                 if parsed:
                     self._update_profile(ranking.candidate_id, ranking.name, parsed, batch_id, job, ranking)
+                status_key = f"{batch_id}_{ranking.candidate_id}_{job.job_id}"
+                self._candidate_review_status[status_key] = ReviewStatus.PENDING_REVIEW
+            self._save()
 
             completed = sum(
                 1 for c in self._batches[batch_id].candidates
@@ -262,6 +391,8 @@ class BatchService:
             if not jobs:
                 raise ValueError("No jobs provided")
 
+            sorted_jobs = sorted(jobs, key=lambda j: (j.priority, j.job_id), reverse=True)
+
             self._update_batch_status(batch_id, BatchStatus.PROCESSING)
 
             parsed_resumes: list[ParsedResume] = []
@@ -280,14 +411,27 @@ class BatchService:
 
             for pr in parsed_resumes:
                 job_fits: list[JobFitItem] = []
-                for job in jobs:
+                for job in sorted_jobs:
                     try:
                         match = calculate_match(pr, job)
                         suspicion = detect_suspicions(pr)
                         rank = rank_candidates([pr], [match], [suspicion], job.job_id, batch_id)
                         ranking = rank.rankings[0] if rank.rankings else None
 
+                        eliminated = False
+                        elimination_reason = ""
+                        if job.min_score_threshold > 0 and match.overall_score < job.min_score_threshold:
+                            eliminated = True
+                            elimination_reason = (
+                                f"综合评分{match.overall_score:.1f}低于岗位淘汰线{job.min_score_threshold}"
+                            )
+
                         reason = self._build_recommendation_reason(match, suspicion)
+                        if eliminated and elimination_reason:
+                            if reason:
+                                reason = reason + "；" + elimination_reason
+                            else:
+                                reason = elimination_reason
 
                         job_fits.append(
                             JobFitItem(
@@ -296,6 +440,8 @@ class BatchService:
                                 overall_score=ranking.overall_score if ranking else 0.0,
                                 recommendation=ranking.recommendation if ranking else RecommendationLevel.NOT_RECOMMEND,
                                 recommendation_reason=reason,
+                                eliminated=eliminated,
+                                elimination_reason=elimination_reason,
                             )
                         )
                         self._update_profile(
@@ -309,18 +455,30 @@ class BatchService:
                     except Exception:
                         processed_count += 1
 
-                job_fits.sort(key=lambda j: j.overall_score, reverse=True)
-                best = job_fits[0] if job_fits else None
+                valid_jobs = [jf for jf in job_fits if not jf.eliminated]
+                all_eliminated = len(valid_jobs) == 0
+
+                if valid_jobs:
+                    valid_jobs.sort(key=lambda j: j.overall_score, reverse=True)
+                    best = valid_jobs[0]
+                else:
+                    job_fits.sort(key=lambda j: j.overall_score, reverse=True)
+                    best = job_fits[0] if job_fits else None
 
                 gap_desc = ""
-                if len(job_fits) >= 2:
-                    gap = job_fits[0].overall_score - job_fits[1].overall_score
+                if not all_eliminated and len(valid_jobs) >= 2:
+                    gap = valid_jobs[0].overall_score - valid_jobs[1].overall_score
                     if gap < 5:
-                        gap_desc = f"与次优岗位({job_fits[1].job_title})分差仅{gap:.1f}分，可考虑多岗位面试"
+                        gap_desc = f"与次优岗位({valid_jobs[1].job_title})分差仅{gap:.1f}分，可考虑多岗位面试"
                     elif gap < 15:
-                        gap_desc = f"领先次优岗位({job_fits[1].job_title}){gap:.1f}分"
+                        gap_desc = f"领先次优岗位({valid_jobs[1].job_title}){gap:.1f}分"
                     else:
-                        gap_desc = f"大幅领先次优岗位({job_fits[1].job_title}){gap:.1f}分，匹配方向明确"
+                        gap_desc = f"大幅领先次优岗位({valid_jobs[1].job_title}){gap:.1f}分，匹配方向明确"
+
+                elimination_summary = ""
+                if all_eliminated:
+                    reasons = [jf.elimination_reason for jf in job_fits if jf.elimination_reason]
+                    elimination_summary = "；".join(reasons) if reasons else "所有岗位评分均低于淘汰线"
 
                 self._update_candidate_status(batch_id, pr.candidate_id, CandidateProcessStatus.COMPLETED)
                 results.append(
@@ -332,11 +490,14 @@ class BatchService:
                         best_score=best.overall_score if best else 0.0,
                         job_fits=job_fits,
                         score_gap_description=gap_desc,
+                        eliminated_from_all=all_eliminated,
+                        elimination_summary=elimination_summary,
                     )
                 )
 
             cross_result = CrossJobComparisonResult(batch_id=batch_id, results=results)
             self._cross_job_results[batch_id] = cross_result
+            self._save()
 
             self._update_batch_status(batch_id, BatchStatus.COMPLETED, processed_count)
         except Exception as e:
@@ -360,6 +521,89 @@ class BatchService:
             parts.append(f"有{len(suspicion.suspicions)}项疑点")
         return "；".join(parts) if parts else "综合评估"
 
+    def _get_latest_feedback_for_candidate(self, candidate_id: str) -> HRFeedback | None:
+        for key, fb in self._feedbacks.items():
+            if key.endswith(f"_{candidate_id}") or key.startswith(f"{candidate_id}_"):
+                continue
+            if f"_{candidate_id}_" in key:
+                return fb
+        return None
+
+    def search_candidates(self, request: CandidateSearchRequest) -> CandidateSearchResult:
+        items: list[CandidateSearchResultItem] = []
+        for profile in self._profiles.values():
+            resume = self._resumes.get(profile.candidate_id)
+            if not resume:
+                continue
+
+            if request.name_keyword and request.name_keyword not in profile.name:
+                continue
+
+            if request.min_education:
+                edu_idx = _education_level_index(resume.highest_education)
+                req_idx = _education_level_index(request.min_education)
+                if edu_idx < req_idx:
+                    continue
+
+            latest_ai_rec = profile.evaluation_history[-1].recommendation if profile.evaluation_history else None
+            latest_ai_score = profile.evaluation_history[-1].overall_score if profile.evaluation_history else 0.0
+
+            latest_rec = latest_ai_rec
+            latest_score = latest_ai_score
+
+            latest_feedback = None
+            for key, fb in self._feedbacks.items():
+                if f"_{profile.candidate_id}_" in key:
+                    if fb.adjusted_recommendation is not None:
+                        latest_rec = fb.adjusted_recommendation
+                    if fb.adjusted_score is not None:
+                        latest_score = fb.adjusted_score
+                    latest_feedback = fb
+                    break
+
+            if request.recommendation_levels:
+                if latest_rec and latest_rec not in request.recommendation_levels:
+                    continue
+
+            if request.skills:
+                resume_skills_lower = {s.lower() for s in resume.skills}
+                if not all(s.lower() in resume_skills_lower for s in request.skills):
+                    continue
+
+            if request.evaluated_after and profile.last_evaluated_at < request.evaluated_after:
+                continue
+            if request.evaluated_before and profile.last_evaluated_at > request.evaluated_before:
+                continue
+
+            latest_best_job_title = ""
+            highest_score = 0.0
+            if profile.evaluation_history:
+                all_scores = [e.overall_score for e in profile.evaluation_history]
+                for key, fb in self._feedbacks.items():
+                    if f"_{profile.candidate_id}_" in key and fb.adjusted_score is not None:
+                        all_scores.append(fb.adjusted_score)
+                highest_score = max(all_scores)
+                latest = profile.evaluation_history[-1]
+                latest_best_job_title = latest.job_title
+
+            items.append(
+                CandidateSearchResultItem(
+                    candidate_id=profile.candidate_id,
+                    name=profile.name,
+                    skills=resume.skills,
+                    highest_education=resume.highest_education,
+                    total_work_years=resume.total_work_years,
+                    latest_recommendation=latest_rec,
+                    latest_best_job_title=latest_best_job_title,
+                    highest_score=round(highest_score, 1),
+                    total_evaluations=profile.total_evaluations,
+                    last_evaluated_at=profile.last_evaluated_at,
+                )
+            )
+
+        items.sort(key=lambda i: i.highest_score, reverse=True)
+        return CandidateSearchResult(total=len(items), items=items)
+
     def get_batch_progress(self, batch_id: str) -> BatchProgress | None:
         return self._batches.get(batch_id)
 
@@ -372,6 +616,7 @@ class BatchService:
     def store_resumes(self, resumes: list[ParsedResume]) -> None:
         for r in resumes:
             self._resumes[r.candidate_id] = r
+        self._save()
 
     def store_match_results(self, batch_id: str, results: list[MatchResult]) -> None:
         self._match_results[batch_id] = results
@@ -388,7 +633,7 @@ class BatchService:
     def get_candidate_profile(self, candidate_id: str) -> CandidateProfile | None:
         return self._profiles.get(candidate_id)
 
-    def submit_feedback(self, feedback: HRFeedback) -> None:
+    def submit_feedback(self, feedback: HRFeedback) -> ReviewRecord:
         key = f"{feedback.batch_id}_{feedback.candidate_id}_{feedback.job_id}"
         now = datetime.now(timezone.utc).isoformat()
 
@@ -402,7 +647,7 @@ class BatchService:
                     before_recommendation = ranking.recommendation
                     break
 
-        trail_key = f"{feedback.batch_id}_{feedback.candidate_id}_{feedback.job_id}"
+        trail_key = key
         if trail_key not in self._feedback_trail:
             self._feedback_trail[trail_key] = []
 
@@ -422,6 +667,27 @@ class BatchService:
 
         self._feedbacks[key] = feedback
 
+        action = ReviewAction.SUBMIT
+        if feedback.status == ReviewStatus.REVIEWED:
+            action = ReviewAction.APPROVE
+        elif feedback.status == ReviewStatus.REJECTED:
+            action = ReviewAction.REJECT
+
+        review_record = ReviewRecord(
+            batch_id=feedback.batch_id,
+            candidate_id=feedback.candidate_id,
+            job_id=feedback.job_id,
+            action=action,
+            status=feedback.status,
+            reviewer=feedback.reviewer,
+            comment=feedback.comment,
+            adjusted_score=feedback.adjusted_score,
+            adjusted_recommendation=feedback.adjusted_recommendation,
+            created_at=now,
+        )
+        self._review_records.append(review_record)
+        self._candidate_review_status[key] = feedback.status
+
         if rank_result:
             for ranking in rank_result.rankings:
                 if ranking.candidate_id == feedback.candidate_id:
@@ -431,14 +697,48 @@ class BatchService:
                         ranking.overall_score = feedback.adjusted_score
                     break
 
+        self._save()
+        return review_record
+
     def get_feedback(
         self, batch_id: str, candidate_id: str, job_id: str
     ) -> HRFeedback | None:
         key = f"{batch_id}_{candidate_id}_{job_id}"
         return self._feedbacks.get(key)
 
+    def get_review_summary(self, batch_id: str, job_id: str) -> BatchReviewSummary | None:
+        rank_result = self._rank_results.get(batch_id)
+        if rank_result is None:
+            return None
+
+        pending: list[CandidateRanking] = []
+        reviewed: list[CandidateRanking] = []
+        rejected: list[CandidateRanking] = []
+        for ranking in rank_result.rankings:
+            key = f"{batch_id}_{ranking.candidate_id}_{job_id}"
+            status = self._candidate_review_status.get(key, ReviewStatus.PENDING_REVIEW)
+            if status == ReviewStatus.PENDING_REVIEW:
+                pending.append(ranking)
+            elif status == ReviewStatus.REVIEWED:
+                reviewed.append(ranking)
+            elif status == ReviewStatus.REJECTED:
+                rejected.append(ranking)
+
+        records = [
+            r for r in self._review_records
+            if r.batch_id == batch_id and r.job_id == job_id
+        ]
+
+        return BatchReviewSummary(
+            batch_id=batch_id,
+            job_id=job_id,
+            pending_review=pending,
+            reviewed=reviewed,
+            rejected=rejected,
+            review_records=records,
+        )
+
     def get_batch_feedbacks(self, batch_id: str, job_id: str) -> BatchFeedbackRecords:
-        list_key = f"{batch_id}_{job_id}"
         all_records: list[FeedbackRecord] = []
         for trail_key, trail in self._feedback_trail.items():
             if trail_key.startswith(f"{batch_id}_") and trail_key.endswith(f"_{job_id}"):

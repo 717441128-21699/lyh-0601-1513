@@ -1,0 +1,894 @@
+{
+  "profiles": {
+    "cross_job_001": {
+      "candidate_id": "cross_job_001",
+      "name": "李多岗",
+      "latest_resume": {
+        "candidate_id": "cross_job_001",
+        "name": "李多岗",
+        "raw_text": "\n            李多岗，2018年本科毕业于清华大学软件工程专业。\n            5年Python开发经验，熟练掌握Django、Flask、FastAPI。\n            熟悉MySQL、Redis、MongoDB。\n            2018-2021 在字节跳动担任Python开发工程师。\n            2021-至今 在美团担任高级Python工程师。\n            项目：外卖平台后端服务、用户推荐系统。\n            ",
+        "total_work_years": 0.0,
+        "skills": [
+          "Python",
+          "SQL"
+        ],
+        "work_experiences": [],
+        "project_experiences": [
+          {
+            "name": "外卖平台后端服务、用户推荐系统。",
+            "role": "项目成员",
+            "start_date": null,
+            "end_date": null,
+            "description": "",
+            "technologies": [
+              "Python",
+              "SQL"
+            ]
+          }
+        ],
+        "education": [
+          {
+            "school": "年本科毕业于清华大学",
+            "major": "年本科毕业于清华大学软件工程",
+            "level": "本科",
+            "start_date": "2018-01-21",
+            "end_date": null
+          }
+        ],
+        "highest_education": "本科"
+      },
+      "evaluation_history": [
+        {
+          "batch_id": "56416784",
+          "job_id": "job_python_senior",
+          "job_title": "高级Python工程师",
+          "overall_score": 34.5,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:41:12.575566+00:00"
+        },
+        {
+          "batch_id": "56416784",
+          "job_id": "job_data_engineer",
+          "job_title": "数据工程师",
+          "overall_score": 46.5,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:41:12.577310+00:00"
+        },
+        {
+          "batch_id": "56416784",
+          "job_id": "job_python_junior",
+          "job_title": "初级Python工程师",
+          "overall_score": 61.0,
+          "recommendation": "C",
+          "evaluated_at": "2026-06-11T17:41:12.578289+00:00"
+        },
+        {
+          "batch_id": "732ca09b",
+          "job_id": "job_python_senior",
+          "job_title": "高级Python工程师",
+          "overall_score": 34.5,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:42:10.174895+00:00"
+        },
+        {
+          "batch_id": "732ca09b",
+          "job_id": "job_data_engineer",
+          "job_title": "数据工程师",
+          "overall_score": 46.5,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:42:10.177542+00:00"
+        },
+        {
+          "batch_id": "732ca09b",
+          "job_id": "job_python_junior",
+          "job_title": "初级Python工程师",
+          "overall_score": 61.0,
+          "recommendation": "C",
+          "evaluated_at": "2026-06-11T17:42:10.179516+00:00"
+        },
+        {
+          "batch_id": "ca213e20",
+          "job_id": "job_python_senior",
+          "job_title": "高级Python工程师",
+          "overall_score": 34.5,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:44:44.664789+00:00"
+        },
+        {
+          "batch_id": "ca213e20",
+          "job_id": "job_data_engineer",
+          "job_title": "数据工程师",
+          "overall_score": 46.5,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:44:44.668313+00:00"
+        },
+        {
+          "batch_id": "ca213e20",
+          "job_id": "job_python_junior",
+          "job_title": "初级Python工程师",
+          "overall_score": 61.0,
+          "recommendation": "C",
+          "evaluated_at": "2026-06-11T17:44:44.670556+00:00"
+        }
+      ],
+      "recommendation_changes": [],
+      "total_evaluations": 9,
+      "first_evaluated_at": "2026-06-11T17:41:12.575566+00:00",
+      "last_evaluated_at": "2026-06-11T17:44:44.670556+00:00"
+    },
+    "cross_job_002": {
+      "candidate_id": "cross_job_002",
+      "name": "王淘汰",
+      "latest_resume": {
+        "candidate_id": "cross_job_002",
+        "name": "王淘汰",
+        "raw_text": "\n            王淘汰，2023年大专毕业。\n            1年工作经验，会点Python。\n            2023-至今 在小公司做文员。\n            ",
+        "total_work_years": 1.0,
+        "skills": [
+          "Python"
+        ],
+        "work_experiences": [],
+        "project_experiences": [],
+        "education": [
+          {
+            "school": "未知学校",
+            "major": "未知专业",
+            "level": "大专",
+            "start_date": "2023-01-01",
+            "end_date": null
+          }
+        ],
+        "highest_education": "大专"
+      },
+      "evaluation_history": [
+        {
+          "batch_id": "56416784",
+          "job_id": "job_python_senior",
+          "job_title": "高级Python工程师",
+          "overall_score": 30.6,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:41:12.579209+00:00"
+        },
+        {
+          "batch_id": "56416784",
+          "job_id": "job_data_engineer",
+          "job_title": "数据工程师",
+          "overall_score": 33.0,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:41:12.580193+00:00"
+        },
+        {
+          "batch_id": "56416784",
+          "job_id": "job_python_junior",
+          "job_title": "初级Python工程师",
+          "overall_score": 88.5,
+          "recommendation": "A",
+          "evaluated_at": "2026-06-11T17:41:12.581157+00:00"
+        },
+        {
+          "batch_id": "732ca09b",
+          "job_id": "job_python_senior",
+          "job_title": "高级Python工程师",
+          "overall_score": 30.6,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:42:10.181297+00:00"
+        },
+        {
+          "batch_id": "732ca09b",
+          "job_id": "job_data_engineer",
+          "job_title": "数据工程师",
+          "overall_score": 33.0,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:42:10.183090+00:00"
+        },
+        {
+          "batch_id": "732ca09b",
+          "job_id": "job_python_junior",
+          "job_title": "初级Python工程师",
+          "overall_score": 88.5,
+          "recommendation": "A",
+          "evaluated_at": "2026-06-11T17:42:10.184817+00:00"
+        },
+        {
+          "batch_id": "ca213e20",
+          "job_id": "job_python_senior",
+          "job_title": "高级Python工程师",
+          "overall_score": 30.6,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:44:44.672705+00:00"
+        },
+        {
+          "batch_id": "ca213e20",
+          "job_id": "job_data_engineer",
+          "job_title": "数据工程师",
+          "overall_score": 33.0,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:44:44.674922+00:00"
+        },
+        {
+          "batch_id": "ca213e20",
+          "job_id": "job_python_junior",
+          "job_title": "初级Python工程师",
+          "overall_score": 88.5,
+          "recommendation": "A",
+          "evaluated_at": "2026-06-11T17:44:44.677413+00:00"
+        }
+      ],
+      "recommendation_changes": [],
+      "total_evaluations": 9,
+      "first_evaluated_at": "2026-06-11T17:41:12.579209+00:00",
+      "last_evaluated_at": "2026-06-11T17:44:44.677413+00:00"
+    },
+    "review_test_001": {
+      "candidate_id": "review_test_001",
+      "name": "陈待审",
+      "latest_resume": {
+        "candidate_id": "review_test_001",
+        "name": "陈待审",
+        "raw_text": "\n            陈待审，2019年本科毕业于浙江大学计算机专业。\n            4年Python开发经验，熟练使用Python、Django、Flask、FastAPI。\n            熟悉MySQL、Redis、MongoDB。\n            2019-2022 在网易担任Python后端开发工程师。\n            2022-至今 在拼多多担任Python高级工程师。\n            项目：电商平台Python后端开发，用户中心系统。\n            ",
+        "total_work_years": 0.0,
+        "skills": [
+          "Python",
+          "SQL"
+        ],
+        "work_experiences": [],
+        "project_experiences": [
+          {
+            "name": "电商平台Python后端开发，用户中心系统。",
+            "role": "项目成员",
+            "start_date": null,
+            "end_date": null,
+            "description": "",
+            "technologies": [
+              "Python",
+              "SQL"
+            ]
+          }
+        ],
+        "education": [
+          {
+            "school": "年本科毕业于浙江大学",
+            "major": "年本科毕业于浙江大学计算机",
+            "level": "本科",
+            "start_date": "2019-01-22",
+            "end_date": null
+          }
+        ],
+        "highest_education": "本科"
+      },
+      "evaluation_history": [
+        {
+          "batch_id": "a60d8224",
+          "job_id": "job_review_test",
+          "job_title": "后端开发工程师",
+          "overall_score": 34.5,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:41:14.094862+00:00"
+        },
+        {
+          "batch_id": "f2e2cc86",
+          "job_id": "job_review_test",
+          "job_title": "Python开发工程师",
+          "overall_score": 58.5,
+          "recommendation": "C",
+          "evaluated_at": "2026-06-11T17:42:11.697016+00:00"
+        },
+        {
+          "batch_id": "8f1db52a",
+          "job_id": "job_review_test",
+          "job_title": "Python开发工程师",
+          "overall_score": 58.5,
+          "recommendation": "C",
+          "evaluated_at": "2026-06-11T17:44:46.187975+00:00"
+        }
+      ],
+      "recommendation_changes": [
+        {
+          "from_level": "D",
+          "to_level": "C",
+          "batch_id": "f2e2cc86",
+          "job_id": "job_review_test",
+          "changed_at": "2026-06-11T17:42:11.697016+00:00"
+        }
+      ],
+      "total_evaluations": 3,
+      "first_evaluated_at": "2026-06-11T17:41:14.094862+00:00",
+      "last_evaluated_at": "2026-06-11T17:44:46.187975+00:00"
+    },
+    "review_test_002": {
+      "candidate_id": "review_test_002",
+      "name": "刘通过",
+      "latest_resume": {
+        "candidate_id": "review_test_002",
+        "name": "刘通过",
+        "raw_text": "\n            刘通过，2017年硕士毕业于上海交通大学。\n            6年Java开发经验，精通Spring Boot、MySQL、分布式系统。\n            2017-2020 在蚂蚁金服工作。\n            2020-至今 在京东担任技术专家，独立负责完整支付系统。\n            ",
+        "total_work_years": 0.0,
+        "skills": [
+          "Java",
+          "SQL"
+        ],
+        "work_experiences": [],
+        "project_experiences": [],
+        "education": [
+          {
+            "school": "年硕士毕业于上海交通大学",
+            "major": "未知专业",
+            "level": "硕士",
+            "start_date": "2017-01-20",
+            "end_date": null
+          }
+        ],
+        "highest_education": "硕士"
+      },
+      "evaluation_history": [
+        {
+          "batch_id": "a60d8224",
+          "job_id": "job_review_test",
+          "job_title": "后端开发工程师",
+          "overall_score": 25.0,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:41:14.096168+00:00"
+        },
+        {
+          "batch_id": "f2e2cc86",
+          "job_id": "job_review_test",
+          "job_title": "Python开发工程师",
+          "overall_score": 25.0,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:42:11.698788+00:00"
+        },
+        {
+          "batch_id": "8f1db52a",
+          "job_id": "job_review_test",
+          "job_title": "Python开发工程师",
+          "overall_score": 25.0,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:44:46.190061+00:00"
+        }
+      ],
+      "recommendation_changes": [],
+      "total_evaluations": 3,
+      "first_evaluated_at": "2026-06-11T17:41:14.096168+00:00",
+      "last_evaluated_at": "2026-06-11T17:44:46.190061+00:00"
+    },
+    "review_test_003": {
+      "candidate_id": "review_test_003",
+      "name": "赵驳回",
+      "latest_resume": {
+        "candidate_id": "review_test_003",
+        "name": "赵驳回",
+        "raw_text": "\n            赵驳回，2020年本科毕业于某大学。\n            3年前端开发经验，熟悉Vue、React。\n            2020-2022 在创业公司工作。\n            2022-至今 在互联网公司做前端开发。\n            ",
+        "total_work_years": 0.0,
+        "skills": [
+          "JavaScript"
+        ],
+        "work_experiences": [],
+        "project_experiences": [],
+        "education": [
+          {
+            "school": "年本科毕业于某大学",
+            "major": "未知专业",
+            "level": "本科",
+            "start_date": "2020-01-22",
+            "end_date": null
+          }
+        ],
+        "highest_education": "本科"
+      },
+      "evaluation_history": [
+        {
+          "batch_id": "a60d8224",
+          "job_id": "job_review_test",
+          "job_title": "后端开发工程师",
+          "overall_score": 22.5,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:41:14.097447+00:00"
+        },
+        {
+          "batch_id": "f2e2cc86",
+          "job_id": "job_review_test",
+          "job_title": "Python开发工程师",
+          "overall_score": 22.5,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:42:11.700510+00:00"
+        },
+        {
+          "batch_id": "8f1db52a",
+          "job_id": "job_review_test",
+          "job_title": "Python开发工程师",
+          "overall_score": 22.5,
+          "recommendation": "D",
+          "evaluated_at": "2026-06-11T17:44:46.192263+00:00"
+        }
+      ],
+      "recommendation_changes": [],
+      "total_evaluations": 3,
+      "first_evaluated_at": "2026-06-11T17:41:14.097447+00:00",
+      "last_evaluated_at": "2026-06-11T17:44:46.192263+00:00"
+    }
+  },
+  "feedbacks": {
+    "a60d8224_review_test_001_job_review_test": {
+      "batch_id": "a60d8224",
+      "candidate_id": "review_test_001",
+      "job_id": "job_review_test",
+      "adjusted_recommendation": "B",
+      "adjusted_score": 78.0,
+      "comment": "基础不错，可以安排面试",
+      "reviewer": "HR李",
+      "status": "pending_review"
+    },
+    "a60d8224_review_test_002_job_review_test": {
+      "batch_id": "a60d8224",
+      "candidate_id": "review_test_002",
+      "job_id": "job_review_test",
+      "adjusted_recommendation": "A",
+      "adjusted_score": 92.0,
+      "comment": "非常优秀，强烈推荐",
+      "reviewer": "HR王",
+      "status": "reviewed"
+    },
+    "a60d8224_review_test_003_job_review_test": {
+      "batch_id": "a60d8224",
+      "candidate_id": "review_test_003",
+      "job_id": "job_review_test",
+      "adjusted_recommendation": "D",
+      "adjusted_score": 45.0,
+      "comment": "技术栈不匹配，驳回",
+      "reviewer": "HR李",
+      "status": "rejected"
+    },
+    "f2e2cc86_review_test_001_job_review_test": {
+      "batch_id": "f2e2cc86",
+      "candidate_id": "review_test_001",
+      "job_id": "job_review_test",
+      "adjusted_recommendation": "B",
+      "adjusted_score": 78.0,
+      "comment": "基础不错，可以安排面试",
+      "reviewer": "HR李",
+      "status": "pending_review"
+    },
+    "f2e2cc86_review_test_002_job_review_test": {
+      "batch_id": "f2e2cc86",
+      "candidate_id": "review_test_002",
+      "job_id": "job_review_test",
+      "adjusted_recommendation": "A",
+      "adjusted_score": 92.0,
+      "comment": "非常优秀，强烈推荐",
+      "reviewer": "HR王",
+      "status": "reviewed"
+    },
+    "f2e2cc86_review_test_003_job_review_test": {
+      "batch_id": "f2e2cc86",
+      "candidate_id": "review_test_003",
+      "job_id": "job_review_test",
+      "adjusted_recommendation": "D",
+      "adjusted_score": 45.0,
+      "comment": "技术栈不匹配，驳回",
+      "reviewer": "HR李",
+      "status": "rejected"
+    },
+    "8f1db52a_review_test_001_job_review_test": {
+      "batch_id": "8f1db52a",
+      "candidate_id": "review_test_001",
+      "job_id": "job_review_test",
+      "adjusted_recommendation": "B",
+      "adjusted_score": 78.0,
+      "comment": "基础不错，可以安排面试",
+      "reviewer": "HR李",
+      "status": "pending_review"
+    },
+    "8f1db52a_review_test_002_job_review_test": {
+      "batch_id": "8f1db52a",
+      "candidate_id": "review_test_002",
+      "job_id": "job_review_test",
+      "adjusted_recommendation": "A",
+      "adjusted_score": 92.0,
+      "comment": "非常优秀，强烈推荐",
+      "reviewer": "HR王",
+      "status": "reviewed"
+    },
+    "8f1db52a_review_test_003_job_review_test": {
+      "batch_id": "8f1db52a",
+      "candidate_id": "review_test_003",
+      "job_id": "job_review_test",
+      "adjusted_recommendation": "D",
+      "adjusted_score": 45.0,
+      "comment": "技术栈不匹配，驳回",
+      "reviewer": "HR李",
+      "status": "rejected"
+    }
+  },
+  "feedback_trail": {
+    "a60d8224_review_test_001_job_review_test": [
+      {
+        "batch_id": "a60d8224",
+        "candidate_id": "review_test_001",
+        "job_id": "job_review_test",
+        "adjusted_recommendation": "B",
+        "adjusted_score": 78.0,
+        "comment": "基础不错，可以安排面试",
+        "reviewer": "HR李",
+        "status": "pending_review",
+        "created_at": "2026-06-11T17:41:14.108542+00:00",
+        "before_score": 34.5,
+        "before_recommendation": "D"
+      }
+    ],
+    "a60d8224_review_test_002_job_review_test": [
+      {
+        "batch_id": "a60d8224",
+        "candidate_id": "review_test_002",
+        "job_id": "job_review_test",
+        "adjusted_recommendation": "A",
+        "adjusted_score": 92.0,
+        "comment": "非常优秀，强烈推荐",
+        "reviewer": "HR王",
+        "status": "pending_review",
+        "created_at": "2026-06-11T17:41:14.113182+00:00",
+        "before_score": 25.0,
+        "before_recommendation": "D"
+      }
+    ],
+    "a60d8224_review_test_003_job_review_test": [
+      {
+        "batch_id": "a60d8224",
+        "candidate_id": "review_test_003",
+        "job_id": "job_review_test",
+        "adjusted_recommendation": "D",
+        "adjusted_score": 45.0,
+        "comment": "技术栈不匹配，驳回",
+        "reviewer": "HR李",
+        "status": "pending_review",
+        "created_at": "2026-06-11T17:41:14.117908+00:00",
+        "before_score": 22.5,
+        "before_recommendation": "D"
+      }
+    ],
+    "f2e2cc86_review_test_001_job_review_test": [
+      {
+        "batch_id": "f2e2cc86",
+        "candidate_id": "review_test_001",
+        "job_id": "job_review_test",
+        "adjusted_recommendation": "B",
+        "adjusted_score": 78.0,
+        "comment": "基础不错，可以安排面试",
+        "reviewer": "HR李",
+        "status": "pending_review",
+        "created_at": "2026-06-11T17:42:11.712784+00:00",
+        "before_score": 58.5,
+        "before_recommendation": "C"
+      }
+    ],
+    "f2e2cc86_review_test_002_job_review_test": [
+      {
+        "batch_id": "f2e2cc86",
+        "candidate_id": "review_test_002",
+        "job_id": "job_review_test",
+        "adjusted_recommendation": "A",
+        "adjusted_score": 92.0,
+        "comment": "非常优秀，强烈推荐",
+        "reviewer": "HR王",
+        "status": "pending_review",
+        "created_at": "2026-06-11T17:42:11.717886+00:00",
+        "before_score": 25.0,
+        "before_recommendation": "D"
+      }
+    ],
+    "f2e2cc86_review_test_003_job_review_test": [
+      {
+        "batch_id": "f2e2cc86",
+        "candidate_id": "review_test_003",
+        "job_id": "job_review_test",
+        "adjusted_recommendation": "D",
+        "adjusted_score": 45.0,
+        "comment": "技术栈不匹配，驳回",
+        "reviewer": "HR李",
+        "status": "pending_review",
+        "created_at": "2026-06-11T17:42:11.722911+00:00",
+        "before_score": 22.5,
+        "before_recommendation": "D"
+      }
+    ],
+    "8f1db52a_review_test_001_job_review_test": [
+      {
+        "batch_id": "8f1db52a",
+        "candidate_id": "review_test_001",
+        "job_id": "job_review_test",
+        "adjusted_recommendation": "B",
+        "adjusted_score": 78.0,
+        "comment": "基础不错，可以安排面试",
+        "reviewer": "HR李",
+        "status": "pending_review",
+        "created_at": "2026-06-11T17:44:46.205089+00:00",
+        "before_score": 58.5,
+        "before_recommendation": "C"
+      }
+    ],
+    "8f1db52a_review_test_002_job_review_test": [
+      {
+        "batch_id": "8f1db52a",
+        "candidate_id": "review_test_002",
+        "job_id": "job_review_test",
+        "adjusted_recommendation": "A",
+        "adjusted_score": 92.0,
+        "comment": "非常优秀，强烈推荐",
+        "reviewer": "HR王",
+        "status": "pending_review",
+        "created_at": "2026-06-11T17:44:46.210740+00:00",
+        "before_score": 25.0,
+        "before_recommendation": "D"
+      }
+    ],
+    "8f1db52a_review_test_003_job_review_test": [
+      {
+        "batch_id": "8f1db52a",
+        "candidate_id": "review_test_003",
+        "job_id": "job_review_test",
+        "adjusted_recommendation": "D",
+        "adjusted_score": 45.0,
+        "comment": "技术栈不匹配，驳回",
+        "reviewer": "HR李",
+        "status": "pending_review",
+        "created_at": "2026-06-11T17:44:46.216543+00:00",
+        "before_score": 22.5,
+        "before_recommendation": "D"
+      }
+    ]
+  },
+  "review_records": [
+    {
+      "batch_id": "a60d8224",
+      "candidate_id": "review_test_001",
+      "job_id": "job_review_test",
+      "action": "submit",
+      "status": "pending_review",
+      "reviewer": "HR李",
+      "comment": "基础不错，可以安排面试",
+      "adjusted_score": 78.0,
+      "adjusted_recommendation": "B",
+      "created_at": "2026-06-11T17:41:14.108542+00:00"
+    },
+    {
+      "batch_id": "a60d8224",
+      "candidate_id": "review_test_002",
+      "job_id": "job_review_test",
+      "action": "approve",
+      "status": "reviewed",
+      "reviewer": "HR王",
+      "comment": "非常优秀，强烈推荐",
+      "adjusted_score": 92.0,
+      "adjusted_recommendation": "A",
+      "created_at": "2026-06-11T17:41:14.113182+00:00"
+    },
+    {
+      "batch_id": "a60d8224",
+      "candidate_id": "review_test_003",
+      "job_id": "job_review_test",
+      "action": "reject",
+      "status": "rejected",
+      "reviewer": "HR李",
+      "comment": "技术栈不匹配，驳回",
+      "adjusted_score": 45.0,
+      "adjusted_recommendation": "D",
+      "created_at": "2026-06-11T17:41:14.117908+00:00"
+    },
+    {
+      "batch_id": "f2e2cc86",
+      "candidate_id": "review_test_001",
+      "job_id": "job_review_test",
+      "action": "submit",
+      "status": "pending_review",
+      "reviewer": "HR李",
+      "comment": "基础不错，可以安排面试",
+      "adjusted_score": 78.0,
+      "adjusted_recommendation": "B",
+      "created_at": "2026-06-11T17:42:11.712784+00:00"
+    },
+    {
+      "batch_id": "f2e2cc86",
+      "candidate_id": "review_test_002",
+      "job_id": "job_review_test",
+      "action": "approve",
+      "status": "reviewed",
+      "reviewer": "HR王",
+      "comment": "非常优秀，强烈推荐",
+      "adjusted_score": 92.0,
+      "adjusted_recommendation": "A",
+      "created_at": "2026-06-11T17:42:11.717886+00:00"
+    },
+    {
+      "batch_id": "f2e2cc86",
+      "candidate_id": "review_test_003",
+      "job_id": "job_review_test",
+      "action": "reject",
+      "status": "rejected",
+      "reviewer": "HR李",
+      "comment": "技术栈不匹配，驳回",
+      "adjusted_score": 45.0,
+      "adjusted_recommendation": "D",
+      "created_at": "2026-06-11T17:42:11.722911+00:00"
+    },
+    {
+      "batch_id": "8f1db52a",
+      "candidate_id": "review_test_001",
+      "job_id": "job_review_test",
+      "action": "submit",
+      "status": "pending_review",
+      "reviewer": "HR李",
+      "comment": "基础不错，可以安排面试",
+      "adjusted_score": 78.0,
+      "adjusted_recommendation": "B",
+      "created_at": "2026-06-11T17:44:46.205089+00:00"
+    },
+    {
+      "batch_id": "8f1db52a",
+      "candidate_id": "review_test_002",
+      "job_id": "job_review_test",
+      "action": "approve",
+      "status": "reviewed",
+      "reviewer": "HR王",
+      "comment": "非常优秀，强烈推荐",
+      "adjusted_score": 92.0,
+      "adjusted_recommendation": "A",
+      "created_at": "2026-06-11T17:44:46.210740+00:00"
+    },
+    {
+      "batch_id": "8f1db52a",
+      "candidate_id": "review_test_003",
+      "job_id": "job_review_test",
+      "action": "reject",
+      "status": "rejected",
+      "reviewer": "HR李",
+      "comment": "技术栈不匹配，驳回",
+      "adjusted_score": 45.0,
+      "adjusted_recommendation": "D",
+      "created_at": "2026-06-11T17:44:46.216543+00:00"
+    }
+  ],
+  "candidate_review_status": {
+    "a60d8224_review_test_001_job_review_test": "pending_review",
+    "a60d8224_review_test_002_job_review_test": "reviewed",
+    "a60d8224_review_test_003_job_review_test": "rejected",
+    "f2e2cc86_review_test_001_job_review_test": "pending_review",
+    "f2e2cc86_review_test_002_job_review_test": "reviewed",
+    "f2e2cc86_review_test_003_job_review_test": "rejected",
+    "8f1db52a_review_test_001_job_review_test": "pending_review",
+    "8f1db52a_review_test_002_job_review_test": "reviewed",
+    "8f1db52a_review_test_003_job_review_test": "rejected"
+  },
+  "resumes": {
+    "cross_job_001": {
+      "candidate_id": "cross_job_001",
+      "name": "李多岗",
+      "raw_text": "\n            李多岗，2018年本科毕业于清华大学软件工程专业。\n            5年Python开发经验，熟练掌握Django、Flask、FastAPI。\n            熟悉MySQL、Redis、MongoDB。\n            2018-2021 在字节跳动担任Python开发工程师。\n            2021-至今 在美团担任高级Python工程师。\n            项目：外卖平台后端服务、用户推荐系统。\n            ",
+      "total_work_years": 0.0,
+      "skills": [
+        "Python",
+        "SQL"
+      ],
+      "work_experiences": [],
+      "project_experiences": [
+        {
+          "name": "外卖平台后端服务、用户推荐系统。",
+          "role": "项目成员",
+          "start_date": null,
+          "end_date": null,
+          "description": "",
+          "technologies": [
+            "Python",
+            "SQL"
+          ]
+        }
+      ],
+      "education": [
+        {
+          "school": "年本科毕业于清华大学",
+          "major": "年本科毕业于清华大学软件工程",
+          "level": "本科",
+          "start_date": "2018-01-21",
+          "end_date": null
+        }
+      ],
+      "highest_education": "本科"
+    },
+    "cross_job_002": {
+      "candidate_id": "cross_job_002",
+      "name": "王淘汰",
+      "raw_text": "\n            王淘汰，2023年大专毕业。\n            1年工作经验，会点Python。\n            2023-至今 在小公司做文员。\n            ",
+      "total_work_years": 1.0,
+      "skills": [
+        "Python"
+      ],
+      "work_experiences": [],
+      "project_experiences": [],
+      "education": [
+        {
+          "school": "未知学校",
+          "major": "未知专业",
+          "level": "大专",
+          "start_date": "2023-01-01",
+          "end_date": null
+        }
+      ],
+      "highest_education": "大专"
+    },
+    "review_test_001": {
+      "candidate_id": "review_test_001",
+      "name": "陈待审",
+      "raw_text": "\n            陈待审，2019年本科毕业于浙江大学计算机专业。\n            4年Python开发经验，熟练使用Python、Django、Flask、FastAPI。\n            熟悉MySQL、Redis、MongoDB。\n            2019-2022 在网易担任Python后端开发工程师。\n            2022-至今 在拼多多担任Python高级工程师。\n            项目：电商平台Python后端开发，用户中心系统。\n            ",
+      "total_work_years": 0.0,
+      "skills": [
+        "Python",
+        "SQL"
+      ],
+      "work_experiences": [],
+      "project_experiences": [
+        {
+          "name": "电商平台Python后端开发，用户中心系统。",
+          "role": "项目成员",
+          "start_date": null,
+          "end_date": null,
+          "description": "",
+          "technologies": [
+            "Python",
+            "SQL"
+          ]
+        }
+      ],
+      "education": [
+        {
+          "school": "年本科毕业于浙江大学",
+          "major": "年本科毕业于浙江大学计算机",
+          "level": "本科",
+          "start_date": "2019-01-22",
+          "end_date": null
+        }
+      ],
+      "highest_education": "本科"
+    },
+    "review_test_002": {
+      "candidate_id": "review_test_002",
+      "name": "刘通过",
+      "raw_text": "\n            刘通过，2017年硕士毕业于上海交通大学。\n            6年Java开发经验，精通Spring Boot、MySQL、分布式系统。\n            2017-2020 在蚂蚁金服工作。\n            2020-至今 在京东担任技术专家，独立负责完整支付系统。\n            ",
+      "total_work_years": 0.0,
+      "skills": [
+        "Java",
+        "SQL"
+      ],
+      "work_experiences": [],
+      "project_experiences": [],
+      "education": [
+        {
+          "school": "年硕士毕业于上海交通大学",
+          "major": "未知专业",
+          "level": "硕士",
+          "start_date": "2017-01-20",
+          "end_date": null
+        }
+      ],
+      "highest_education": "硕士"
+    },
+    "review_test_003": {
+      "candidate_id": "review_test_003",
+      "name": "赵驳回",
+      "raw_text": "\n            赵驳回，2020年本科毕业于某大学。\n            3年前端开发经验，熟悉Vue、React。\n            2020-2022 在创业公司工作。\n            2022-至今 在互联网公司做前端开发。\n            ",
+      "total_work_years": 0.0,
+      "skills": [
+        "JavaScript"
+      ],
+      "work_experiences": [],
+      "project_experiences": [],
+      "education": [
+        {
+          "school": "年本科毕业于某大学",
+          "major": "未知专业",
+          "level": "本科",
+          "start_date": "2020-01-22",
+          "end_date": null
+        }
+      ],
+      "highest_education": "本科"
+    }
+  }
+}

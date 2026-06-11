@@ -71,6 +71,8 @@ class JobRequirement(BaseModel):
     min_education_level: Optional[EducationLevel] = None
     required_major: Optional[str] = None
     description: str = ""
+    min_score_threshold: float = 0.0
+    priority: int = 0
 
 
 class SkillMatch(BaseModel):
@@ -100,6 +102,18 @@ class RecommendationLevel(str, Enum):
     RECOMMEND = "B"
     CONSIDER = "C"
     NOT_RECOMMEND = "D"
+
+
+class ReviewStatus(str, Enum):
+    PENDING_REVIEW = "pending_review"
+    REVIEWED = "reviewed"
+    REJECTED = "rejected"
+
+
+class ReviewAction(str, Enum):
+    SUBMIT = "submit"
+    APPROVE = "approve"
+    REJECT = "reject"
 
 
 class SuspicionType(str, Enum):
@@ -166,6 +180,7 @@ class HRFeedback(BaseModel):
     adjusted_score: Optional[float] = None
     comment: str = ""
     reviewer: str = ""
+    status: ReviewStatus = ReviewStatus.PENDING_REVIEW
 
 
 class CandidateComparisonItem(BaseModel):
@@ -243,12 +258,73 @@ class CandidateProfile(BaseModel):
     last_evaluated_at: str = ""
 
 
+class CrossJobComparisonRequest(BaseModel):
+    resumes: list[ResumeInput]
+    jobs: list[JobRequirement]
+
+
+class CrossJobComparisonResult(BaseModel):
+    batch_id: str
+    results: list[CrossJobCandidateResult]
+
+
+class CandidateSearchRequest(BaseModel):
+    skills: list[str] = Field(default_factory=list)
+    min_education: Optional[EducationLevel] = None
+    recommendation_levels: list[RecommendationLevel] = Field(default_factory=list)
+    evaluated_after: str = ""
+    evaluated_before: str = ""
+    name_keyword: str = ""
+
+
+class CandidateSearchResultItem(BaseModel):
+    candidate_id: str
+    name: str
+    skills: list[str] = Field(default_factory=list)
+    highest_education: Optional[EducationLevel] = None
+    total_work_years: float = 0.0
+    latest_recommendation: Optional[RecommendationLevel] = None
+    latest_best_job_title: str = ""
+    highest_score: float = 0.0
+    total_evaluations: int = 0
+    last_evaluated_at: str = ""
+
+
+class CandidateSearchResult(BaseModel):
+    total: int = 0
+    items: list[CandidateSearchResultItem] = Field(default_factory=list)
+
+
+class ReviewRecord(BaseModel):
+    batch_id: str
+    candidate_id: str
+    job_id: str
+    action: ReviewAction
+    status: ReviewStatus
+    reviewer: str = ""
+    comment: str = ""
+    adjusted_score: Optional[float] = None
+    adjusted_recommendation: Optional[RecommendationLevel] = None
+    created_at: str = ""
+
+
+class BatchReviewSummary(BaseModel):
+    batch_id: str
+    job_id: str
+    pending_review: list[CandidateRanking] = Field(default_factory=list)
+    reviewed: list[CandidateRanking] = Field(default_factory=list)
+    rejected: list[CandidateRanking] = Field(default_factory=list)
+    review_records: list[ReviewRecord] = Field(default_factory=list)
+
+
 class JobFitItem(BaseModel):
     job_id: str
     job_title: str = ""
     overall_score: float = 0.0
     recommendation: RecommendationLevel = RecommendationLevel.CONSIDER
     recommendation_reason: str = ""
+    eliminated: bool = False
+    elimination_reason: str = ""
 
 
 class CrossJobCandidateResult(BaseModel):
@@ -259,13 +335,5 @@ class CrossJobCandidateResult(BaseModel):
     best_score: float = 0.0
     job_fits: list[JobFitItem] = Field(default_factory=list)
     score_gap_description: str = ""
-
-
-class CrossJobComparisonRequest(BaseModel):
-    resumes: list[ResumeInput]
-    jobs: list[JobRequirement]
-
-
-class CrossJobComparisonResult(BaseModel):
-    batch_id: str
-    results: list[CrossJobCandidateResult]
+    eliminated_from_all: bool = False
+    elimination_summary: str = ""

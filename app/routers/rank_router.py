@@ -6,13 +6,18 @@ from pydantic import BaseModel
 from app.models.schemas import (
     BatchProgress,
     BatchProgressDetail,
+    BatchReviewSummary,
     CandidateProfile,
+    CandidateSearchRequest,
+    CandidateSearchResult,
     CrossJobComparisonRequest,
     CrossJobComparisonResult,
     JobRequirement,
     ParsedResume,
     RankResult,
+    RecommendationLevel,
     ResumeInput,
+    ReviewStatus,
 )
 from app.services.feedback_service import BatchService
 from app.services.job_matcher import calculate_match
@@ -66,6 +71,9 @@ def rank_endpoint(body: RankRequest) -> RankResult:
             parsed = next((p for p in parsed_resumes if p.candidate_id == ranking.candidate_id), None)
             if parsed:
                 service._update_profile(ranking.candidate_id, ranking.name, parsed, batch_id, body.job, ranking)
+            status_key = f"{batch_id}_{ranking.candidate_id}_{body.job.job_id}"
+            service._candidate_review_status[status_key] = ReviewStatus.PENDING_REVIEW
+        service._save()
 
         return rank_result
     except HTTPException:
@@ -154,6 +162,27 @@ def batch_cross_job_result_endpoint(batch_id: str) -> CrossJobComparisonResult:
             raise HTTPException(status_code=404, detail=f"批次 {batch_id} 不存在")
         raise HTTPException(status_code=400, detail=f"批次尚未处理完成或不是多岗位批次，当前状态: {progress.status}")
     return result
+
+
+@router.get(
+    "/api/v1/batch/{batch_id}/{job_id}/review",
+    response_model=BatchReviewSummary,
+    summary="批次复核汇总（按状态分组+操作记录）",
+)
+def batch_review_summary_endpoint(batch_id: str, job_id: str) -> BatchReviewSummary:
+    summary = service.get_review_summary(batch_id, job_id)
+    if summary is None:
+        raise HTTPException(status_code=404, detail=f"批次 {batch_id} 或岗位 {job_id} 不存在")
+    return summary
+
+
+@router.post(
+    "/api/v1/candidates/search",
+    response_model=CandidateSearchResult,
+    summary="候选人库搜索筛选",
+)
+def search_candidates_endpoint(request: CandidateSearchRequest) -> CandidateSearchResult:
+    return service.search_candidates(request)
 
 
 @router.get(
