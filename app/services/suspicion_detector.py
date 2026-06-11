@@ -175,6 +175,85 @@ def _check_exaggeration(resume: ParsedResume) -> list[SuspicionItem]:
     return items
 
 
+def _check_contradictions(resume: ParsedResume) -> list[SuspicionItem]:
+    items: list[SuspicionItem] = []
+
+    if resume.work_experiences and resume.total_work_years > 0:
+        from dateutil.relativedelta import relativedelta
+        total_months = 0
+        for exp in resume.work_experiences:
+            end = exp.end_date or date.today()
+            start = exp.start_date
+            if start and end > start:
+                delta = relativedelta(end, start)
+                total_months += delta.years * 12 + delta.months
+        calculated_years = round(total_months / 12, 1)
+        diff = abs(resume.total_work_years - calculated_years)
+        if diff > 1.5 and calculated_years > 0:
+            items.append(
+                SuspicionItem(
+                    suspicion_type=SuspicionType.CONTRADICTION,
+                    description=f"声称{resume.total_work_years}年经验，但工作经历合计仅{calculated_years}年，差距{diff:.1f}年",
+                    severity="high" if diff > 3 else "medium",
+                )
+            )
+
+    if resume.education and resume.work_experiences:
+        grad_dates: list[date] = []
+        for edu in resume.education:
+            if edu.end_date:
+                grad_dates.append(edu.end_date)
+            elif edu.start_date:
+                grad_dates.append(edu.start_date.replace(year=edu.start_date.year + 4))
+
+        if grad_dates:
+            earliest_grad = min(grad_dates)
+            for exp in resume.work_experiences:
+                if exp.start_date and exp.start_date < earliest_grad:
+                    overlap_days = (earliest_grad - exp.start_date).days
+                    if overlap_days > 365:
+                        items.append(
+                            SuspicionItem(
+                                suspicion_type=SuspicionType.CONTRADICTION,
+                                description=(
+                                    f"工作经历({exp.company})开始于{exp.start_date}，"
+                                    f"但毕业时间约{earliest_grad}，工作早于毕业{overlap_days // 365}年"
+                                ),
+                                severity="medium",
+                                related_period=f"{exp.start_date} ~ {earliest_grad}",
+                            )
+                        )
+                        break
+
+    if resume.raw_text:
+        years_match = re.search(r"(\d+(?:\.\d+)?)\s*年(?:工作)?经验", resume.raw_text)
+        if years_match and resume.work_experiences:
+            claimed = float(years_match.group(1))
+            from dateutil.relativedelta import relativedelta
+            total_months = 0
+            for exp in resume.work_experiences:
+                end = exp.end_date or date.today()
+                start = exp.start_date
+                if start and end > start:
+                    delta = relativedelta(end, start)
+                    total_months += delta.years * 12 + delta.months
+            calculated = round(total_months / 12, 1)
+            diff = abs(claimed - calculated)
+            if diff > 1.5 and calculated > 0:
+                already_detected = any("年经验" in s.description for s in items)
+                if not already_detected:
+                    items.append(
+                        SuspicionItem(
+                            suspicion_type=SuspicionType.CONTRADICTION,
+                            description=f"正文声称{claimed}年经验，但工作经历合计约{calculated}年",
+                            severity="medium",
+                            related_period=years_match.group(0),
+                        )
+                    )
+
+    return items
+
+
 def _generate_interview_focus_points(
     suspicions: list[SuspicionItem], resume: ParsedResume
 ) -> list[InterviewFocusPoint]:
@@ -207,6 +286,16 @@ def _generate_interview_focus_points(
                 "能否详细描述相关项目的具体分工和您的实际贡献？",
                 "提到的量化成果是否有可验证的数据来源？",
                 "您在团队中具体承担什么角色？",
+            ]
+            if topic not in topic_groups:
+                topic_groups[topic] = questions
+            topic_groups.setdefault(f"__reason_{topic}", []).append(suspicion.description)
+        elif suspicion.suspicion_type == SuspicionType.CONTRADICTION:
+            topic = "信息一致性核实"
+            questions = [
+                "简历中部分信息似乎存在出入，请帮忙确认具体时间线",
+                "您的工作起止时间和学历时间能否再详细说明？",
+                "请核实实际工作年限与简历描述是否一致",
             ]
             if topic not in topic_groups:
                 topic_groups[topic] = questions
@@ -245,6 +334,7 @@ def detect_suspicions(resume: ParsedResume) -> SuspicionReport:
     suspicions.extend(_check_frequent_job_hopping(resume))
     suspicions.extend(_check_time_gaps(resume))
     suspicions.extend(_check_exaggeration(resume))
+    suspicions.extend(_check_contradictions(resume))
 
     interview_focus_points = _generate_interview_focus_points(suspicions, resume)
 

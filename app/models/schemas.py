@@ -106,6 +106,7 @@ class SuspicionType(str, Enum):
     FREQUENT_JOB_HOPPING = "频繁跳槽"
     TIME_GAP = "时间空档"
     EXAGGERATION = "夸大表述"
+    CONTRADICTION = "前后矛盾"
 
 
 class SuspicionItem(BaseModel):
@@ -204,9 +205,67 @@ class BatchProgressDetail(BatchProgress):
 
 class FeedbackRecord(HRFeedback):
     created_at: str = ""
+    before_score: Optional[float] = None
+    before_recommendation: Optional[RecommendationLevel] = None
 
 
 class BatchFeedbackRecords(BaseModel):
     batch_id: str
     job_id: str
     feedbacks: list[FeedbackRecord] = Field(default_factory=list)
+
+
+class EvaluationHistoryEntry(BaseModel):
+    batch_id: str
+    job_id: str
+    job_title: str = ""
+    overall_score: float = 0.0
+    recommendation: RecommendationLevel = RecommendationLevel.CONSIDER
+    evaluated_at: str = ""
+
+
+class RecommendationChange(BaseModel):
+    from_level: RecommendationLevel
+    to_level: RecommendationLevel
+    batch_id: str
+    job_id: str
+    changed_at: str = ""
+
+
+class CandidateProfile(BaseModel):
+    candidate_id: str
+    name: str
+    latest_resume: Optional[ParsedResume] = None
+    evaluation_history: list[EvaluationHistoryEntry] = Field(default_factory=list)
+    recommendation_changes: list[RecommendationChange] = Field(default_factory=list)
+    total_evaluations: int = 0
+    first_evaluated_at: str = ""
+    last_evaluated_at: str = ""
+
+
+class JobFitItem(BaseModel):
+    job_id: str
+    job_title: str = ""
+    overall_score: float = 0.0
+    recommendation: RecommendationLevel = RecommendationLevel.CONSIDER
+    recommendation_reason: str = ""
+
+
+class CrossJobCandidateResult(BaseModel):
+    candidate_id: str
+    name: str
+    best_job_id: str = ""
+    best_job_title: str = ""
+    best_score: float = 0.0
+    job_fits: list[JobFitItem] = Field(default_factory=list)
+    score_gap_description: str = ""
+
+
+class CrossJobComparisonRequest(BaseModel):
+    resumes: list[ResumeInput]
+    jobs: list[JobRequirement]
+
+
+class CrossJobComparisonResult(BaseModel):
+    batch_id: str
+    results: list[CrossJobCandidateResult]
