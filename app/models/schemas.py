@@ -53,6 +53,7 @@ class ResumeInput(BaseModel):
 class ParsedResume(BaseModel):
     candidate_id: str
     name: str
+    raw_text: str = ""
     total_work_years: float = 0.0
     skills: list[str] = Field(default_factory=list)
     work_experiences: list[WorkExperience] = Field(default_factory=list)
@@ -179,3 +180,33 @@ class ComparisonSummary(BaseModel):
     job_id: str
     batch_id: str
     candidates: list[CandidateComparisonItem]
+
+
+class CandidateProcessStatus(str, Enum):
+    PENDING = "pending"
+    PARSING = "parsing"
+    MATCHING = "matching"
+    SCREENING = "screening"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class CandidateBatchStatus(BaseModel):
+    candidate_id: str
+    name: str
+    status: CandidateProcessStatus = CandidateProcessStatus.PENDING
+    error: str = ""
+
+
+class BatchProgressDetail(BatchProgress):
+    candidates: list[CandidateBatchStatus] = Field(default_factory=list)
+
+
+class FeedbackRecord(HRFeedback):
+    created_at: str = ""
+
+
+class BatchFeedbackRecords(BaseModel):
+    batch_id: str
+    job_id: str
+    feedbacks: list[FeedbackRecord] = Field(default_factory=list)

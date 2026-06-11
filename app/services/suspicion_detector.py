@@ -18,7 +18,7 @@ def _check_frequent_job_hopping(
     items: list[SuspicionItem] = []
     experiences = sorted(resume.work_experiences, key=lambda e: e.start_date)
 
-    if len(experiences) < 3:
+    if len(experiences) < 2:
         return items
 
     short_stints: list[str] = []
@@ -97,43 +97,67 @@ def _check_time_gaps(resume: ParsedResume) -> list[SuspicionItem]:
 
 _EXAGGERATION_PATTERNS: list[tuple[re.Pattern, str]] = [
     (
-        re.compile(r"(?:独立|单独|一人|个人).{0,6}(?:负责|完成|开发|设计|主导).{0,10}(?:整个|全部|全套|完整)", re.IGNORECASE),
-        "声称独立完成整体项目，表述可能夸大",
+        re.compile(r"(?:独立|单独|一人|个人).{0,6}(?:负责|完成|开发|设计|主导|搭建).{0,10}(?:整个|全部|全套|完整|整套|全链路)", re.IGNORECASE),
+        "声称独立完成整体项目/系统，表述可能夸大",
     ),
     (
-        re.compile(r"(?:提升|提高|增加|节省|减少|降低).{0,6}(\d{2,4})%", re.IGNORECASE),
-        "声称大幅量化提升，建议面试核实",
+        re.compile(r"(?:提升|提高|增加|增长|节省|减少|降低|优化).{0,8}(\d{2,4})%", re.IGNORECASE),
+        "声称大幅量化提升，建议面试核实具体数据来源",
     ),
     (
-        re.compile(r"(?:精通|专家|权威|资深|大师|大牛)", re.IGNORECASE),
-        "使用绝对化表述描述技能水平",
+        re.compile(r"(?:精通|专家|权威|顶级|大师|大牛|骨灰级)", re.IGNORECASE),
+        "使用绝对化表述描述技能水平，需核实真实深度",
     ),
     (
-        re.compile(r"(?:排名第一|Top\s*1|前1%|行业领先|业界领先)", re.IGNORECASE),
-        "声称行业顶级排名，需核实",
+        re.compile(r"(?:排名第一|Top\s*1|前1%|行业领先|业界领先|国内领先|国际领先)", re.IGNORECASE),
+        "声称行业顶级排名，需核实背景和依据",
+    ),
+    (
+        re.compile(r"(?:主导|负责|带领|带队).{0,6}(?:核心|整个|全部|整体).{0,8}(?:系统|架构|平台|项目)", re.IGNORECASE),
+        "声称主导核心系统，建议确认具体权责范围",
     ),
 ]
 
 
+def _collect_full_text(resume: ParsedResume) -> str:
+    parts: list[str] = [resume.raw_text]
+    for exp in resume.work_experiences:
+        parts.append(exp.description)
+        parts.append(exp.position)
+    for proj in resume.project_experiences:
+        parts.append(proj.description)
+        parts.append(proj.role)
+    return " ".join(parts)
+
+
 def _check_exaggeration(resume: ParsedResume) -> list[SuspicionItem]:
     items: list[SuspicionItem] = []
-    texts_to_check: list[str] = [resume.name]
-    for exp in resume.work_experiences:
-        texts_to_check.append(exp.description)
-    for proj in resume.project_experiences:
-        texts_to_check.append(proj.description)
-    combined_text = " ".join(texts_to_check)
+    full_text = _collect_full_text(resume)
 
+    seen_descriptions: set[str] = set()
     for pattern, description in _EXAGGERATION_PATTERNS:
-        match = pattern.search(combined_text)
+        if description in seen_descriptions:
+            continue
+        match = pattern.search(full_text)
         if match:
+            severity = "low"
+            matched_text = match.group(0)
+            if "%" in matched_text:
+                try:
+                    pct = float(match.group(1))
+                    if pct >= 200:
+                        severity = "medium"
+                except (ValueError, IndexError):
+                    pass
             items.append(
                 SuspicionItem(
                     suspicion_type=SuspicionType.EXAGGERATION,
                     description=description,
-                    severity="low",
+                    severity=severity,
+                    related_period=matched_text[:40],
                 )
             )
+            seen_descriptions.add(description)
 
     if resume.total_work_years > 0 and resume.total_work_years < 3:
         senior_keywords = ["架构师", "技术总监", "CTO", "首席", "负责人", "主管"]
@@ -155,42 +179,51 @@ def _generate_interview_focus_points(
     suspicions: list[SuspicionItem], resume: ParsedResume
 ) -> list[InterviewFocusPoint]:
     points: list[InterviewFocusPoint] = []
+    topic_groups: dict[str, list[str]] = {}
 
     for suspicion in suspicions:
         if suspicion.suspicion_type == SuspicionType.FREQUENT_JOB_HOPPING:
-            points.append(
-                InterviewFocusPoint(
-                    topic="离职原因与职业稳定性",
-                    reason=suspicion.description,
-                    suggested_questions=[
-                        "请详细说明前几份工作的离职原因",
-                        "您对下一份工作的稳定性有什么预期？",
-                        "哪些因素会影响您在一家公司的长期留任？",
-                    ],
-                )
-            )
+            topic = "离职原因与职业稳定性"
+            questions = [
+                "请详细说明前几份工作的离职原因",
+                "您对下一份工作的稳定性有什么预期？",
+                "哪些因素会影响您在一家公司的长期留任？",
+            ]
+            if topic not in topic_groups:
+                topic_groups[topic] = questions
+            topic_groups.setdefault(f"__reason_{topic}", []).append(suspicion.description)
         elif suspicion.suspicion_type == SuspicionType.TIME_GAP:
-            points.append(
-                InterviewFocusPoint(
-                    topic="空档期活动",
-                    reason=suspicion.description,
-                    suggested_questions=[
-                        "请问这段时间您主要从事什么活动？",
-                        "空档期间是否有进修或自由职业经历？",
-                    ],
-                )
-            )
+            topic = "空档期活动"
+            questions = [
+                "请问这段时间您主要从事什么活动？",
+                "空档期间是否有进修或自由职业经历？",
+            ]
+            if topic not in topic_groups:
+                topic_groups[topic] = questions
+            topic_groups.setdefault(f"__reason_{topic}", []).append(suspicion.description)
         elif suspicion.suspicion_type == SuspicionType.EXAGGERATION:
-            points.append(
-                InterviewFocusPoint(
-                    topic="经历细节核实",
-                    reason=suspicion.description,
-                    suggested_questions=[
-                        "能否详细描述这个项目的具体分工和您的实际贡献？",
-                        "提到的量化成果是否有可验证的数据来源？",
-                    ],
-                )
+            topic = "经历细节核实"
+            questions = [
+                "能否详细描述相关项目的具体分工和您的实际贡献？",
+                "提到的量化成果是否有可验证的数据来源？",
+                "您在团队中具体承担什么角色？",
+            ]
+            if topic not in topic_groups:
+                topic_groups[topic] = questions
+            topic_groups.setdefault(f"__reason_{topic}", []).append(suspicion.description)
+
+    for topic, questions in topic_groups.items():
+        if topic.startswith("__reason_"):
+            continue
+        reasons = topic_groups.get(f"__reason_{topic}", [])
+        reason_str = "；".join(reasons) if reasons else ""
+        points.append(
+            InterviewFocusPoint(
+                topic=topic,
+                reason=reason_str,
+                suggested_questions=questions,
             )
+        )
 
     if not resume.skills:
         points.append(
